@@ -18,7 +18,7 @@ on open location theURL
 		display alert "Extension or extra digits" message "After the call connects, enter: " & (extraDigits of parsed) giving up after 60
 	end if
 	-- The URL holds only the validated number, base64-encoded, and is quoted for the shell.
-	do shell script "/usr/bin/open -b com.google.Chrome " & quoted form of fiURL(phoneNumber of parsed)
+	do shell script "/usr/bin/open -b " & browserID() & " " & quoted form of fiURL(phoneNumber of parsed)
 end open location
 
 on run
@@ -59,6 +59,13 @@ on parseTel(theURL)
 
 	return {phoneNumber:num, extraDigits:extra}
 end parseTel
+
+-- build.sh records the browser choice in Info.plist. Only these two fixed values are used.
+on browserID()
+	set choice to current application's NSBundle's mainBundle()'s objectForInfoDictionaryKey:"FiCallBrowser"
+	if choice is not missing value and (choice as text) is "firefox" then return "org.mozilla.firefox"
+	return "com.google.Chrome"
+end browserID
 
 -- Fi reads the part after # as base64 of a small protobuf message: byte 0x0A, length, number.
 on fiURL(num)
